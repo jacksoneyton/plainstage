@@ -50,7 +50,7 @@ The contracts are the same for every model. A reasonable split when you have sev
 
 ## Where the ideas come from
 
-The layers, stage contracts, gates, audits and file handoffs come from ICM. This template differs in one place: ICM keeps outputs inside each stage folder, and here they sit together under `runs/<run>/`, because a software project has many pieces of work over its life and some overlap.
+The layers, stage contracts, gates, audits and file handoffs come from ICM. The README lists how each one is used and where this template departs from ICM.
 
 From Ruflo it takes:
 
