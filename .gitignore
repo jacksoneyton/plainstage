@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+.DS_Store
+.aider*
+!.aider.conf.yml
+*.local.md
+prompt.txt
