@@ -12,6 +12,50 @@ The usual fix is one long instruction file. It grows with every correction, each
 
 plainstage sits between the two. Directions, decisions and progress live in the repository as short Markdown files, and an agent reads only the ones its current step needs. You can open, edit, diff and version all of it.
 
+## The foundation: ICM
+
+The [Interpretable Context Methodology](https://github.com/RinDig/Interpretable-Context-Methodology) (ICM), created by Jake Van Clief, uses folder structure in place of an agent framework. Numbered folders are the stages of a job. A Markdown file in each one tells the agent what to read, what to do and what to write. Each stage's output is a plain file that you can open and correct before the next stage reads it. The [ICM paper](https://arxiv.org/abs/2603.16021) covers the reasoning.
+
+It is called interpretable because nothing is hidden. If a result is wrong, you can open the instructions and the inputs that produced it.
+
+### How plainstage uses it
+
+| ICM idea | Where it is here |
+|----------|------------------|
+| Context in layers, read only as deep as needed | `AGENTS.md` and `STATE.md`, then `CONTEXT.md`, then one stage's contract, then the project rules and run files it lists |
+| Stage contracts: inputs, process, outputs | `workflows/<workflow>/<stage>/CONTEXT.md` |
+| Load named sections, not whole files | The Inputs table in every contract |
+| Outputs are files that you can edit between stages | `runs/<run>/`, one file per stage |
+| Checkpoints and audits | The Gate and Audit sections in every contract |
+| Configure once with a questionnaire | `setup`, which fills in `project/` |
+
+### Where it departs from ICM
+
+- **Any AI tool.** ICM starts from `CLAUDE.md`. Here the rules are in `AGENTS.md`, and `pack` serves models that cannot open files.
+- **Loops.** ICM is meant for work that moves forward in order, and its author calls automated branching awkward. Software needs to go from a failed test back to the build, so stages here can be reopened, with a limit of three attempts.
+- **One folder per piece of work.** ICM keeps outputs inside each stage's folder. Here they sit together under `runs/`, so several features can be in progress without mixing.
+- **Memory between sessions.** `STATE.md` and `decisions/` carry over what the next session needs to know.
+
+## What it adds from swarms
+
+A swarm is several agents working on one job at the same time. ICM uses a single agent. plainstage keeps that as the default and allows parallel workers **inside** a stage, never across stages, so you still review one result at each step.
+
+```
+          +-> worker A -> parts/03-api.md ----+
+build ----+-> worker B -> parts/03-import.md -+--> one agent merges and checks -> 03-build.md
+          +-> worker C -> parts/03-docs.md ---+
+```
+
+The Build and Gather stages allow this. The rules are adapted from [Ruflo](https://github.com/ruvnet/ruflo), a swarm framework:
+
+- Split only work whose parts do not depend on each other.
+- Every file has one writer. Workers that change code at the same time each get their own git worktree or copy.
+- Workers get no more permissions than the agent that started them.
+- One agent merges the parts, runs the full checks and answers for the result.
+- Start with two to four workers, because each one costs tokens and merging takes effort.
+
+**There is no swarm engine in this repository.** plainstage says how to divide and merge the work. Your AI tool starts the workers, or you do, with subagents, several terminals or different models. With a single local model, the same parts can be done one after another. Ruflo's server, shared memory database and automatic swarms are left out, because they would tie your project to one runtime and keep state where you cannot read it.
+
 ## What it helps with
 
 | Problem | What the template does about it |
